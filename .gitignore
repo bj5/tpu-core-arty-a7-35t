@@ -21,4 +21,12 @@ Notes*
 **/sta.log
 **/synth.log
 
-fpga/
+build/
+.Xil/
+*.jou
+*.str
+*.dcp
+*.bit
+*.bin
+vivado*.log
+vivado*.jou

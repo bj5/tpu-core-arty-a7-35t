@@ -92,6 +92,14 @@ The full bring-up story is in [`docs/fpga_bringup.md`](docs/fpga_bringup.md), co
 - **On-chip BRAM weight subsystem.** An asymmetric dual-port BRAM (64 KB, byte-write / 64-bit read) plus an autonomous `weight_loader` that fills the weight buffer in 10 cycles. Weights upload once at boot via a `WRITE_WEIGHT_BULK` opcode; per-tile loads then become 4-byte commands instead of 8-frame UART bursts. 22× reduction in weight-path UART traffic, 1.68× wall-clock speedup on MNIST.
 - **PicoRV32 baseline SoC.** Vendored upstream `picorv32.v` (RV32I, no hardware multiply — the standard general-purpose CPU reference), 128 KB unified BRAM, memory-mapped UART, `RDCYCLE`-based per-sample cycle measurement.
 
+### Arty A7-35T Port
+
+A self-contained port targeting the **Digilent Arty A7-35T** (`xc7a35ticsg324-1L`) is provided alongside the unmodified core `rtl/`:
+
+- **FPGA RTL & BRAM subsystem** ([`fpga/rtl/`](fpga/rtl/)): `top_fpga.sv`, `uart_top.sv`, `uart_rx.sv`, `uart_tx.sv`, `host_controller.sv` (11-opcode protocol), `weight_mem.sv` (64 KB BRAM), and `weight_loader.sv`.
+- **Constraints & Vivado flow** ([`fpga/constraints/`](fpga/constraints/), [`fpga/vivado/`](fpga/vivado/)): 100 MHz Arty A7-35T XDC, synthesis-only `USE_DSP yes` constraint mapping the 64 PE MACs onto 64/90 DSP48E1 slices without altering `rtl/`, and batch/project/program Tcl scripts.
+- **Host drivers & FPGA testbenches** ([`host_script/`](host_script/), [`tb/fpga/`](tb/fpga/)): Python UART driver (`run_iris.py`, `run_mnist.py`), cocotb UART testbench, and byte-level protocol self-test. See [`docs/arty_a7_35t_migration.md`](docs/arty_a7_35t_migration.md) for full details.
+
 ---
 
 ## Benchmark
